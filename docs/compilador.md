@@ -46,6 +46,8 @@ O arquivo `r4.json` na raiz do projeto controla o comportamento do compilador:
     "HTMLPacker": 0,
     "CSSPacker": 0,
 
+    "removeExtensions": ["md", "txt"],
+
     "foldersToMonitor": [
         "./src",
         "./vendor"
@@ -72,6 +74,18 @@ Para desenvolvimento, recomenda-se desativar `JSPacker`, `CSSPacker` e `HTMLPack
 ### Pastas monitoradas
 
 O array `foldersToMonitor` define quais pastas o modo monitor observa. Pastas ocultas (iniciando com `.`) sao ignoradas automaticamente.
+
+### Remocao de arquivos por extensao
+
+O array `removeExtensions` lista extensoes de arquivos que sao apagados do `public/` logo apos a copia, para nao serem servidos pelo servidor web (documentacao, anotacoes etc.). Vale para tudo o que foi copiado (`src/`, `vendor/` e R4). Sem a chave, nada e removido.
+
+```json
+{
+    "removeExtensions": ["md", "txt"]
+}
+```
+
+Maiusculas/minusculas e o ponto inicial nao fazem diferenca (`"MD"`, `".md"` e `"md"` equivalem). Para remover outras extensoes, basta adiciona-las. Cuidado com extensoes lidas em tempo de execucao: os `.sql` lidos por `file_get_contents(__DIR__ ...)` nos modulos, por exemplo, precisam continuar no `public/`.
 
 ### Concatenacao de arquivos
 
@@ -103,6 +117,7 @@ A chave e o arquivo de destino e o valor e um array de origens. Suporta glob (`*
 - Remove o conteudo de `public/`
 - Copia todos os arquivos de `src/` para `public/`
 - Copia os assets do R4 (JS, CSS, PHP) para `public/_assets/`
+- Apaga os arquivos com as extensoes de `removeExtensions`
 
 ### 2. Templater
 

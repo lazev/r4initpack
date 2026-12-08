@@ -197,8 +197,8 @@ function minimizeCSS($input) {
 	$output = preg_replace('#/\*.*?\*/#s', '', $input);
 	// Remove whitespace
 	$output = preg_replace('/\s*([{}|:;,])\s+/', '$1', $output);
-	// Remove trailing whitespace at the start
-	$output = preg_replace('/\s\s+(.*)/', '$1', $output);
+	// Collapse runs of whitespace to a single space (keeps descendant combinators)
+	$output = preg_replace('/\s{2,}/', ' ', $output);
 	// Remove unnecesairy ;'s
 	$output = str_replace(';}', '}', $output);
 	//Put imports at the begin

@@ -5,6 +5,8 @@
 	"HTMLPacker": 0,
 	"CSSPacker": 0,
 
+	"removeExtensions": ["md", "txt"],
+
 	"foldersToMonitor": [
 		"./src",
 		"./vendor"

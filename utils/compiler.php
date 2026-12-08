@@ -167,7 +167,7 @@ function isTempFile(string $filename): bool {
 
 
 function compile() {
-	global $sep, $r4path, $cfgfile;
+	global $sep, $r4path, $cfgfile, $cfg;
 
 	escreve('Updating codes...');
 
@@ -196,6 +196,9 @@ function compile() {
 	unlink('./public/_assets/php/composer.json');
 	unlink('./public/_assets/php/composer.lock');
 
+	$removidos = removeExtensions('./public', $cfg['removeExtensions'] ?? []);
+	if($removidos) escreve('Removidos '. $removidos .' arquivo(s) por extensão');
+
 	$output = [];
 	exec('php '. $r4path .'utils'. $sep .'templater.php', $output);
 
@@ -211,6 +214,28 @@ function compile() {
 	}
 
 	escreve('Ok'. PHP_EOL);
+}
+
+
+/** Apaga de $dir os arquivos cujas extensões estão em $exts (r4.json: removeExtensions). */
+function removeExtensions($dir, $exts) {
+	if(!is_array($exts) || !$exts || !is_dir($dir)) return 0;
+
+	$exts = array_map(fn($e) => strtolower(ltrim(trim($e), '.')), $exts);
+	$exts = array_filter($exts, fn($e) => $e !== '');
+	$total = 0;
+
+	$it = new RecursiveIteratorIterator(
+		new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)
+	);
+
+	foreach($it as $file) {
+		if(!$file->isFile()) continue;
+		if(!in_array(strtolower($file->getExtension()), $exts, true)) continue;
+		if(unlink($file->getPathname())) $total++;
+	}
+
+	return $total;
 }
 
 
